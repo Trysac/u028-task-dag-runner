@@ -1,7 +1,6 @@
 # task-dag-runner
 
-[![PyPI version](https://img.shields.io/pypi/v/trysac-task-dag-runner)](https://pypi.org/project/trysac-task-dag-runner/)
-[![License: MIT](https://img.shields.io/pypi/l/trysac-task-dag-runner)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Trysac/u028-task-dag-runner/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u028-task-dag-runner/actions/workflows/ci.yml)
 
 Run Python tasks in a dependency graph with bounded retries, injected sleep, deterministic order and resume from an atomic JSON state file.
@@ -12,10 +11,12 @@ Agent pipelines and batch jobs are often a handful of dependent steps where one 
 
 ## Install
 
+Not published to PyPI yet. Install it from GitHub:
+
 ```sh
-pip install trysac-task-dag-runner
+pip install "git+https://github.com/Trysac/u028-task-dag-runner"
 # or
-uv add trysac-task-dag-runner
+uv add "git+https://github.com/Trysac/u028-task-dag-runner"
 ```
 
 Requires Python 3.10 or newer. No runtime dependencies.
