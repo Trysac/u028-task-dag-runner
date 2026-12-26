@@ -8,7 +8,7 @@ Defended:
 
 - **Untrusted state file contents**: the file is read with at most `max_state_bytes` bytes, parsed with `json.loads` only (no `eval`, no pickle), `NaN` and `Infinity` constants are rejected, and the version, shape, `dag_hash` and task set are validated. Invalid content raises `DagError` with code `state_corrupt` or `state_mismatch`.
 - **Oversized outputs**: each output is limited by `max_output_bytes` and the total by `max_total_output_bytes`; violations fail the task with `output_too_large`.
-- **Non-serialisable outputs**: outputs that JSON cannot encode, or that contain NaN or infinity, fail with `output_not_serializable`.
+- **Non-serialisable outputs**: outputs that JSON cannot encode, that contain NaN or infinity, or that nest more than 200 lists or dicts, fail with `output_not_serializable`.
 - **Partial writes**: the state file is replaced atomically, so a crash leaves either the old or the new file.
 - **Information leakage through events and errors**: `TaskEvent` never carries outputs or exception messages; `DagError` messages are clipped to 200 characters and never contain outputs.
 - **Invalid input**: names, dependencies, attempts, backoff and sizes are validated, and invalid values raise `DagError`.

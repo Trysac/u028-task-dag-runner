@@ -529,6 +529,24 @@ def test_circular_and_deep_outputs_are_not_serializable() -> None:
     }
 
 
+@pytest.mark.parametrize(("depth", "accepted"), [(200, True), (201, False)])
+@pytest.mark.parametrize("wrap", [lambda v: [v], lambda v: (v,), lambda v: {"k": v}])
+def test_output_depth_limit_is_fixed(wrap: Any, depth: int, accepted: bool) -> None:
+    value: Any = 1
+    for _ in range(depth):
+        value = wrap(value)
+    result = Runner(build(Task("t", fn=lambda deps: value))).run()
+    assert result.errors == ({} if accepted else {"t": "output_not_serializable"})
+
+
+def test_shared_values_do_not_slow_the_depth_check() -> None:
+    value: Any = []
+    for _ in range(300):
+        value = [value, value]
+    result = Runner(build(Task("t", fn=lambda deps: value))).run()
+    assert result.errors == {"t": "output_not_serializable"}
+
+
 def test_output_too_large() -> None:
     big = "x" * 65_535
     assert len(json.dumps(big)) == 65_537

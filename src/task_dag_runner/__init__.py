@@ -44,6 +44,9 @@ MAX_TASKS = 10_000
 _MAX_ATTEMPTS = 100
 _MAX_MESSAGE_CHARS = 200
 _STATE_VERSION = 1
+# Without a fixed limit, the accepted nesting depends on the stack size of the machine, and one
+# machine could write a state file that another one cannot read.
+_MAX_OUTPUT_DEPTH = 200
 _ON_PATH = 1
 _DONE = 2
 _NAME_RE = re.compile(r"[A-Za-z0-9_.-]{1,64}")
@@ -103,6 +106,22 @@ def _show(value: object) -> str:
 
 def _valid_name(name: object) -> bool:
     return isinstance(name, str) and _NAME_RE.fullmatch(name) is not None
+
+
+def _check_depth(value: Any) -> None:
+    """Raise ``ValueError`` when lists and dicts nest too deeply. A circular value always does."""
+    level = [value]
+    for _ in range(_MAX_OUTPUT_DEPTH + 1):
+        level = [item for item in level if isinstance(item, (dict, list, tuple))]
+        if not level:
+            return
+        # Keyed by id, so a value that appears many times is visited once per level.
+        inner: dict[int, Any] = {}
+        for item in level:
+            children = item.values() if isinstance(item, dict) else item
+            inner.update((id(child), child) for child in children)
+        level = list(inner.values())
+    raise ValueError("output nests too deeply")
 
 
 def _is_int(value: object) -> bool:
@@ -503,6 +522,7 @@ class Runner:
 
     def _store_output(self, ex: _Execution, name: str, attempt: int, raw: Any) -> None:
         try:
+            _check_depth(raw)
             text = json.dumps(raw, allow_nan=False)
             json.loads(text)
         except (TypeError, ValueError, RecursionError):
